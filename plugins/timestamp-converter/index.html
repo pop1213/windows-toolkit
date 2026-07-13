@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>时间戳转换</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            color: #334155;
+            margin: 0;
+            background-color: transparent;
+        }
+        h2 { margin-top: 0; color: #1e293b; font-size: 1.25rem; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 500; }
+        input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+        .row { display: flex; gap: 10px; }
+        .row .form-group { flex: 1; }
+    </style>
+</head>
+<body>
+    <h2>时间戳与时间互相转换</h2>
+    
+    <div class="row">
+        <div class="form-group">
+            <label>Unix 时间戳 (秒或毫秒)</label>
+            <input type="number" id="timestamp" placeholder="如: 1672531200" oninput="convertFromTs()">
+        </div>
+        <div class="form-group">
+            <label>转换结果 (本地时间)</label>
+            <input type="text" id="datetime_result" readonly>
+        </div>
+    </div>
+    
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    
+    <div class="row">
+        <div class="form-group">
+            <label>本地时间 (YYYY-MM-DDTHH:mm:ss)</label>
+            <input type="datetime-local" id="datetime_input" oninput="convertToTs()">
+        </div>
+        <div class="form-group">
+            <label>转换结果 (毫秒时间戳)</label>
+            <input type="text" id="timestamp_result" readonly>
+        </div>
+    </div>
+
+    <script>
+        function convertFromTs() {
+            const val = document.getElementById('timestamp').value;
+            if (!val) { document.getElementById('datetime_result').value = ''; return; }
+            
+            let ts = parseInt(val, 10);
+            if (val.length <= 10) ts *= 1000;
+            
+            const date = new Date(ts);
+            if (!isNaN(date.getTime())) {
+                document.getElementById('datetime_result').value = date.toLocaleString();
+            } else {
+                document.getElementById('datetime_result').value = '无效的时间戳';
+            }
+        }
+        
+        function convertToTs() {
+            const val = document.getElementById('datetime_input').value;
+            if (!val) { document.getElementById('timestamp_result').value = ''; return; }
+            
+            const date = new Date(val);
+            if (!isNaN(date.getTime())) {
+                document.getElementById('timestamp_result').value = date.getTime();
+            } else {
+                document.getElementById('timestamp_result').value = '无效的时间';
+            }
+        }
+        
+        // Init default values
+        document.getElementById('timestamp').value = Math.floor(Date.now() / 1000);
+        convertFromTs();
+    </script>
+</body>
+</html>

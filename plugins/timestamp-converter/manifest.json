@@ -1,0 +1,5 @@
+{
+  "name": "时间戳转换",
+  "description": "一个用于 Unix 时间戳与本地时间互相转换的简易插件",
+  "main": "index.html"
+}
