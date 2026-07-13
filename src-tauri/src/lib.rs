@@ -238,6 +238,37 @@ fn open_plugins_folder(app_handle: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Serialize)]
+struct CurlResult {
+    stdout: String,
+    stderr: String,
+    status: i32,
+}
+
+#[tauri::command]
+async fn execute_curl(args: Vec<String>) -> Result<CurlResult, String> {
+    use std::process::Command;
+    use std::os::windows::process::CommandExt;
+
+    let mut cmd = Command::new("curl");
+    cmd.args(&args);
+    
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    cmd.creation_flags(CREATE_NO_WINDOW);
+
+    let output = cmd.output().map_err(|e| format!("执行 curl 失败: {}", e))?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    let status = output.status.code().unwrap_or(-1);
+
+    Ok(CurlResult {
+        stdout,
+        stderr,
+        status,
+    })
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     println!("--- STARTING TAURI APP ---");
@@ -290,7 +321,8 @@ pub fn run() {
             delete_user_env_var,
             scan_plugins,
             open_plugins_folder,
-            read_plugin_html
+            read_plugin_html,
+            execute_curl
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

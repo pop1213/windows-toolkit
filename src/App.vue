@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { QrCode, ScanLine, Network, Settings, Puzzle, ArrowLeft, ShieldCheck } from 'lucide-vue-next'
+import { QrCode, ScanLine, Network, Settings, Puzzle, ArrowLeft, ShieldCheck, Terminal } from 'lucide-vue-next'
 import QrGenerator from './components/QrGenerator.vue'
 import QrParser from './components/QrParser.vue'
 import NetworkCheck from './components/NetworkCheck.vue'
 import EnvVars from './components/EnvVars.vue'
 import SslGenerator from './components/SslGenerator.vue'
+import CurlExecutor from './components/CurlExecutor.vue'
 import PluginContainer from './components/PluginContainer.vue'
 import PluginsManager from './components/PluginsManager.vue'
 import { invoke } from '@tauri-apps/api/core'
@@ -27,6 +28,7 @@ const tools = ref<Tool[]>([
   { id: 'qr-parse', name: '二维码解析', icon: ScanLine, desc: '识别图片或屏幕二维码' },
   { id: 'network', name: '网络检测', icon: Network, desc: '连通性与端口测试' },
   { id: 'ssl-gen', name: 'SSL 证书', icon: ShieldCheck, desc: '本地证书与私钥生成' },
+  { id: 'curl-exec', name: 'Curl 执行器', icon: Terminal, desc: '解析、编辑并运行 cURL 命令' },
   { id: 'env-vars', name: '环境变量', icon: Settings, desc: '管理系统与用户变量' },
 ])
 
@@ -81,7 +83,7 @@ const currentPluginMain = () => {
           </div>
           <div>
             <h1 class="text-3xl font-bold tracking-tight text-slate-800">Windows Toolkit</h1>
-            <p class="text-slate-500 mt-1">请选择要使用的小工具</p>
+            <p class="text-slate-500 mt-1">windows小而美的实用工具合集</p>
           </div>
         </div>
         <button 
@@ -136,6 +138,7 @@ const currentPluginMain = () => {
         <NetworkCheck v-else-if="currentMenu === 'network'" />
         <SslGenerator v-else-if="currentMenu === 'ssl-gen'" />
         <EnvVars v-else-if="currentMenu === 'env-vars'" />
+        <CurlExecutor v-else-if="currentMenu === 'curl-exec'" />
         <PluginsManager v-else-if="currentMenu === 'plugins'" @refresh-plugins="refreshPlugins" />
         
         <PluginContainer 
