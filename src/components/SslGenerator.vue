@@ -11,6 +11,7 @@ const form = ref({
   state: 'Beijing',
   locality: 'Beijing',
   validityDays: 365,
+  password: '',
 })
 
 const isGenerating = ref(false)
@@ -76,7 +77,11 @@ const generateSsl = () => {
       cert.sign(keys.privateKey, forge.md.sha256.create())
       
       generatedCert.value = forge.pki.certificateToPem(cert)
-      generatedKey.value = forge.pki.privateKeyToPem(keys.privateKey)
+      if (form.value.password && form.value.password.trim() !== '') {
+        generatedKey.value = forge.pki.encryptRsaPrivateKey(keys.privateKey, form.value.password)
+      } else {
+        generatedKey.value = forge.pki.privateKeyToPem(keys.privateKey)
+      }
     } catch (e) {
       console.error(e)
       alert("证书生成失败: " + e)
@@ -188,6 +193,16 @@ const downloadFile = (filename: string, content: string) => {
               v-model.number="form.validityDays"
               type="number" 
               class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary-500"
+            >
+          </div>
+          
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">私钥密码 (可选)</label>
+            <input 
+              v-model="form.password"
+              type="password" 
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              placeholder="留空则不加密私钥"
             >
           </div>
           
