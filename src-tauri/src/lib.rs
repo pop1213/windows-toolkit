@@ -269,11 +269,15 @@ async fn execute_curl(args: Vec<String>) -> Result<CurlResult, String> {
     })
 }
 
+pub mod lan_share;
+use lan_share::*;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     println!("--- STARTING TAURI APP ---");
     tauri::Builder::default()
         .manage(PingState(Mutex::new(None)))
+        .manage(LanShareState::new())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             init_default_plugins(app.handle());
@@ -322,8 +326,15 @@ pub fn run() {
             scan_plugins,
             open_plugins_folder,
             read_plugin_html,
-            execute_curl
+            execute_curl,
+            start_lan_share_server,
+            stop_lan_share_server,
+            get_lan_share_status,
+            get_lan_ips,
+            open_lan_share_dir,
+            get_upload_history
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { QrCode, ScanLine, Network, Settings, Puzzle, ArrowLeft, ShieldCheck, Terminal } from 'lucide-vue-next'
+import { QrCode, ScanLine, Network, Settings, Puzzle, ArrowLeft, ShieldCheck, Terminal, Share2 } from 'lucide-vue-next'
 import QrGenerator from './components/QrGenerator.vue'
 import QrParser from './components/QrParser.vue'
 import NetworkCheck from './components/NetworkCheck.vue'
 import EnvVars from './components/EnvVars.vue'
 import SslGenerator from './components/SslGenerator.vue'
 import CurlExecutor from './components/CurlExecutor.vue'
+import LanShare from './components/LanShare.vue'
 import PluginContainer from './components/PluginContainer.vue'
 import PluginsManager from './components/PluginsManager.vue'
 import { invoke } from '@tauri-apps/api/core'
@@ -24,6 +25,7 @@ interface Tool {
 }
 
 const tools = ref<Tool[]>([
+  { id: 'lan-share', name: '局域网传输', icon: Share2, desc: '手机扫码免流量互传文件' },
   { id: 'qr-gen', name: '二维码生成', icon: QrCode, desc: '快速生成自定义二维码' },
   { id: 'qr-parse', name: '二维码解析', icon: ScanLine, desc: '识别图片或屏幕二维码' },
   { id: 'network', name: '网络检测', icon: Network, desc: '连通性与端口测试' },
@@ -31,6 +33,7 @@ const tools = ref<Tool[]>([
   { id: 'curl-exec', name: 'Curl 执行器', icon: Terminal, desc: '解析、编辑并运行 cURL 命令' },
   { id: 'env-vars', name: '环境变量', icon: Settings, desc: '管理系统与用户变量' },
 ])
+
 
 const refreshPlugins = async () => {
   try {
@@ -133,13 +136,15 @@ const currentPluginMain = () => {
 
       <!-- Tool Views -->
       <div v-else class="max-w-4xl mx-auto bg-white/80 backdrop-blur-md border border-slate-200/60 shadow-sm rounded-2xl p-6 min-h-[500px]">
-        <QrGenerator v-if="currentMenu === 'qr-gen'" />
+        <LanShare v-if="currentMenu === 'lan-share'" />
+        <QrGenerator v-else-if="currentMenu === 'qr-gen'" />
         <QrParser v-else-if="currentMenu === 'qr-parse'" />
         <NetworkCheck v-else-if="currentMenu === 'network'" />
         <SslGenerator v-else-if="currentMenu === 'ssl-gen'" />
         <EnvVars v-else-if="currentMenu === 'env-vars'" />
         <CurlExecutor v-else-if="currentMenu === 'curl-exec'" />
         <PluginsManager v-else-if="currentMenu === 'plugins'" @refresh-plugins="refreshPlugins" />
+
         
         <PluginContainer 
           v-else-if="currentMenu.startsWith('plugin-')" 
